@@ -1,0 +1,26 @@
+====================================================================================
+PHẦN B: KẾT QUẢ THỰC NGHIỆM ĐỐI CHIẾU CÓ KIỂM SOÁT (.NET RELEASE + STOPWATCH)
+Quy ước đo: Tắt Console log khi chạy, JIT Warmup, GC.Collect()+WaitForPendingFinalizers(),
+            lấy Trung vị (Median) qua nhiều lượt trên bản sao giống hệt dữ liệu gốc.
+            Luồng thực thi: maxStackSize = 128 MB (Stack mặc định Windows C#/.NET là 1 MB).
+====================================================================================
+
+--- THÍ NGHIỆM 1: TÁC ĐỘNG CỦA KỸ THUẬT PHÂN HOẠCH (n = 10,000, Chốt cố định = Middle) ---
+Bộ dữ liệu                     | Kỹ thuật                   |   So sánh (Cmp) | Hoán đổi (Swap) |   Độ sâu | Thời gian (ms)
+------------------------------------------------------------------------------------------------------------------------
+Ngẫu nhiên (Random)            | Lomuto Partition (CLRS)    |         151,668 |          77,044 |       30 |          3.979
+Ngẫu nhiên (Random)            | Hoare Partition (CLRS)     |         201,716 |          38,844 |       35 |          4.680
+Ngẫu nhiên (Random)            | 3-Way Partition (DNF)      |         157,765 |         159,381 |       30 |          5.811
+80% Trùng lặp (80% Duplicates) | Lomuto Partition (CLRS)    |      32,166,611 |          27,743 |    8,010 |         48.843
+80% Trùng lặp (80% Duplicates) | Hoare Partition (CLRS)     |         162,601 |          63,589 |       28 |          1.649
+80% Trùng lặp (80% Duplicates) | 3-Way Partition (DNF)      |          31,707 |          24,050 |       25 |          0.552
+
+--- THÍ NGHIỆM 2: TÁC ĐỘNG CỦA CHIẾN LƯỢC CHỌN CHỐT (n = 10,000, Mảng đã sắp xếp, Lomuto) ---
+Chiến lược chọn chốt         |   So sánh (Cmp) | Hoán đổi (Swap) |   MaxDepth | Thời gian (ms)
+-----------------------------------------------------------------------------------------------
+Chốt cuối (Last)             |      49,995,000 |               0 |     10,000 |         64.832
+Chốt đầu (First)             |      49,995,000 |          19,998 |     10,000 |         63.651
+Chốt giữa (Middle)           |         113,631 |          11,808 |         14 |          0.471
+Ngẫu nhiên (Randomized)      |         156,209 |           9,972 |         32 |          0.748
+Trung vị 3 (Median-of-3)     |         121,821 |          11,808 |         14 |          0.630
+

@@ -1,0 +1,6 @@
+Dataset,N,PivotStrategy,CompareCount,SwapCount,MaxDepth,MedianMs
+"Đã sắp xếp tăng dần",10000,"Chốt cuối (Last)",49995000,0,10000,64.8322
+"Đã sắp xếp tăng dần",10000,"Chốt đầu (First)",49995000,19998,10000,63.6507
+"Đã sắp xếp tăng dần",10000,"Chốt giữa (Middle)",113631,11808,14,0.4715
+"Đã sắp xếp tăng dần",10000,"Ngẫu nhiên (Randomized)",156209,9972,32,0.7481
+"Đã sắp xếp tăng dần",10000,"Trung vị 3 (Median-of-3)",121821,11808,14,0.6297

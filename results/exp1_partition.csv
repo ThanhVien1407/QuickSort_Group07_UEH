@@ -1,0 +1,7 @@
+Dataset,N,Scheme,PivotStrategy,CompareCount,SwapCount,MaxDepth,MedianMs
+"Ngẫu nhiên (Random)",10000,"Lomuto Partition (CLRS)","Chốt giữa (Middle)",151668,77044,30,3.9793
+"Ngẫu nhiên (Random)",10000,"Hoare Partition (CLRS)","Chốt giữa (Middle)",201716,38844,35,4.6798
+"Ngẫu nhiên (Random)",10000,"3-Way Partition (DNF)","Chốt giữa (Middle)",157765,159381,30,5.8109
+"80% Trùng lặp (80% Duplicates)",10000,"Lomuto Partition (CLRS)","Chốt giữa (Middle)",32166611,27743,8010,48.8427
+"80% Trùng lặp (80% Duplicates)",10000,"Hoare Partition (CLRS)","Chốt giữa (Middle)",162601,63589,28,1.6493
+"80% Trùng lặp (80% Duplicates)",10000,"3-Way Partition (DNF)","Chốt giữa (Middle)",31707,24050,25,0.5516
