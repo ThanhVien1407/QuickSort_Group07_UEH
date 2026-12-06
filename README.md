@@ -1,106 +1,107 @@
-# Đồ án Cấu trúc Dữ liệu và Giải thuật (UEH) — Đề 5: Quick Sort
+# Đồ án cuối kỳ: Cấu trúc dữ liệu và giải thuật - Đề tài: Quick Sort
 
-Kho lưu trữ mã nguồn cài đặt, kiểm thử tự động, xuất vết từng bước (Step Tracer) và đo thực nghiệm hiệu năng thuật toán **Quick Sort** trên **C# (.NET 10)** của **Nhóm 07**.
+Kho lưu trữ mã nguồn cài đặt, kiểm thử và dữ liệu thực nghiệm cho đồ án môn học **Cấu trúc dữ liệu và giải thuật** của **Nhóm 07** tại Đại học Kinh tế TP. Hồ Chí Minh (UEH).
 
-- **Trường:** Đại học Kinh tế TP. Hồ Chí Minh (UEH) — Khoa Công nghệ thông tin kinh doanh
-- **Học phần:** Cấu trúc Dữ liệu và Giải thuật
+## 1. Thông tin chung
+
+- **Môn học:** Cấu trúc dữ liệu và giải thuật
+- **Đề tài:** Thuật toán Quick Sort (phân hoạch Lomuto, Hoare và 3-Way)
 - **Mã lớp học phần:** `26C1INF50900702`
-- **Giảng viên hướng dẫn:** ThS. Phan Hiền
-
----
-
-## 1. Thành viên Nhóm 07
+- **Giảng viên phụ trách:** ThS. Phan Hiền
+- **Nhóm thực hiện:** Nhóm 07
 
 | STT | Họ và tên | MSSV | Vai trò |
 | :-: | :--- | :-: | :--- |
-| 1 | **Võ Thanh Viễn** | `31251025064` | Nhóm trưởng |
-| 2 | **Cao Bách Tùng** | `31251027646` | Thành viên |
-| 3 | **Lê Gia Phúc** | `31251021886` | Thành viên |
-| 4 | **Phạm Hồ Duy Khánh** | `31251022789` | Thành viên |
-| 5 | **Ngô Sỹ Nhân** | `31251023309` | Thành viên |
-| 6 | **Nguyễn Lữ Khôi Nguyên** | `31251024559` | Thành viên |
+| 1 | Võ Thanh Viễn | `31251025064` | Nhóm trưởng |
+| 2 | Cao Bách Tùng | `31251027646` | Thành viên |
+| 3 | Lê Gia Phúc | `31251021886` | Thành viên |
+| 4 | Ngô Sỹ Nhân | `31251023309` | Thành viên |
+| 5 | Phạm Hồ Duy Khánh | `31251022789` | Thành viên |
+| 6 | Nguyễn Lữ Khôi Nguyên | `31251021294` | Thành viên |
 
 ---
 
-## 2. Cấu trúc mã nguồn
+## 2. Cấu trúc kho lưu trữ
 
-Toàn bộ mã nguồn được viết theo kiểu tổng quát (`Generic T : IComparable<T>`) trên nền tảng `.NET 10`:
+Chương trình được xây dựng trên ngôn ngữ **C# (.NET 10)** với kiểu tổng quát `IComparable<T>`:
 
 ```text
 QuickSort_Group07_UEH/
-├── QuickSortUEH.slnx         # Solution file (.NET)
-├── QuickSortUEH.csproj       # Cấu hình dự án C# (.NET 10, Nullable & ImplicitUsings)
-├── Program.cs                # Điểm vào CLI (--all, --test, --trace, --bench, --help)
-├── QuickSortVariants.cs      # Cài đặt 3 kỹ thuật phân hoạch: Lomuto, Hoare (CLRS), 3-Way (DNF)
-├── PivotStrategy.cs          # 5 chiến lược chọn chốt: First, Last, Middle, Randomized, MedianOfThree
-├── SortMetrics.cs            # Bộ đếm chuẩn hóa: CompareCount, SwapCount (bỏ qua i == j), MaxDepth, ElapsedMs
-├── StepTracer.cs             # Phần A: Xuất kết quả từng bước & đối chiếu Best/Worst Case (n = 7)
-└── BenchmarkRunner.cs        # Phần B: Kiểm thử 195 kịch bản & 2 thí nghiệm thực đo (Thread Stack 128 MB)
+├── QuickSortUEH.slnx          # Tệp solution của dự án
+├── QuickSortUEH.csproj        # Tệp cấu hình dự án C# (.NET 10)
+├── Program.cs                 # Điểm vào chương trình và xử lý tham số dòng lệnh
+├── QuickSortVariants.cs       # Cài đặt 3 kỹ thuật phân hoạch: Lomuto, Hoare (CLRS) và 3-Way
+├── PivotStrategy.cs           # Cài đặt 5 chiến lược chọn chốt: First, Last, Middle, Randomized, MedianOfThree
+├── SortMetrics.cs             # Bộ đếm số phép so sánh, số lần hoán đổi (i != j), độ sâu đệ quy và thời gian
+├── StepTracer.cs              # Xuất chi tiết từng bước phân hoạch và đối chiếu trên mảng mẫu n = 7
+├── BenchmarkRunner.cs         # Kiểm thử tự động 195 kịch bản và chạy 2 thí nghiệm đo hiệu năng
+└── results/
+    ├── trace_output.txt       # Kết quả xuất từng bước của các kỹ thuật phân hoạch (Phần A)
+    ├── benchmark_summary.txt  # Bản tóm tắt kết quả kiểm thử và đo thực nghiệm (Phần B)
+    ├── exp1_partition.csv     # Dữ liệu đo Thí nghiệm 1 (so sánh 3 kỹ thuật phân hoạch)
+    └── exp2_pivot.csv         # Dữ liệu đo Thí nghiệm 2 (so sánh 5 chiến lược chọn chốt)
 ```
 
 ---
 
-## 3. Hướng dẫn biên dịch và chạy chương trình
+## 3. Hướng dẫn biên dịch và thực thi
 
 ### Yêu cầu môi trường
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) trở lên.
+- .NET 10 SDK trở lên.
 
-### Tải mã nguồn và chạy
+### Biên dịch và chạy chương trình
 ```bash
-# 1. Clone repository
+# Tải mã nguồn
 git clone [https://github.com/ThanhVien1407/QuickSort_Group07_UEH.git](https://github.com/ThanhVien1407/QuickSort_Group07_UEH.git)
 cd QuickSort_Group07_UEH
 
-# 2. Biên dịch ở chế độ Release (tối ưu JIT)
+# Biên dịch ở chế độ Release
 dotnet build -c Release QuickSortUEH.csproj
 
-# 3. Chạy toàn bộ: Kiểm thử 195 kịch bản + Xuất vết từng bước + Benchmark
+# Chạy toàn bộ kiểm thử, xuất vết từng bước và thực nghiệm
 dotnet run --no-build -c Release -- --all
 ```
 
-### Các tùy chọn dòng lệnh (CLI)
-- `--all` : Chạy toàn bộ kiểm thử, xuất vết từng bước và 2 thí nghiệm thực đo.
-- `--test` : Chỉ chạy bộ kiểm thử tự động `195` kịch bản (3 phân hoạch × 5 chiến lược chọn chốt × 13 bộ dữ liệu).
-- `--trace` : Chỉ xuất chi tiết từng bước phân hoạch và đối chiếu Best/Worst Case trên mảng mẫu `n = 7`.
-- `--bench` : Chạy kiểm thử và 2 thí nghiệm đo hiệu năng trên `n = 10.000`.
-- `--help` (`-h`, `/?`) : Hiển thị hướng dẫn sử dụng.
+### Các tùy chọn dòng lệnh hỗ trợ
+- `--all`: Chạy đầy đủ kiểm thử, xuất kết quả từng bước và 2 thí nghiệm thực nghiệm.
+- `--test`: Chạy bộ kiểm thử tự động gồm 195 kịch bản (3 phân hoạch × 5 chiến lược chọn chốt × 13 bộ dữ liệu).
+- `--trace`: Xuất kết quả từng bước và đối chiếu trường hợp tốt nhất, xấu nhất trên mảng mẫu `n = 7`.
+- `--bench`: Chạy kiểm thử và 2 thí nghiệm đo hiệu năng trên kích thước `n = 10.000`.
+- `--help`: Hiển thị hướng dẫn các tham số.
 
 ---
 
-## 4. Tóm tắt kết quả kiểm chứng & thực nghiệm
+## 4. Tóm tắt kết quả kiểm thử và thực nghiệm
 
-### Kiểm thử tự động
-- Thông qua **`195 / 195`** kịch bản kiểm thử toàn tổ hợp (`[VERIFY OK]`), bao gồm mảng rỗng, 1 phần tử, 2 phần tử, toàn khóa trùng lặp, tăng dần, giảm dần, ngẫu nhiên và 80% trùng lặp.
+- **Kiểm thử tính đúng đắn:** Đạt `195/195` kịch bản kiểm thử tự động trên nhiều dạng dữ liệu đầu vào (mảng rỗng, 1 phần tử, 2 phần tử, toàn phần tử bằng nhau, tăng dần, giảm dần, ngẫu nhiên và 80% trùng lặp).
 
-### Thí nghiệm 1 — Tác động của 3 kỹ thuật phân hoạch (`n = 10.000`, `PivotStrategy.Middle`)
+### Thí nghiệm 1: So sánh 3 kỹ thuật phân hoạch (`n = 10.000`, chọn chốt giữa `Middle`)
 
-| Tập dữ liệu | Kỹ thuật phân hoạch | Số so sánh (Cmp) | Hoán đổi (Swap) | MaxDepth | Median (ms) |
+| Tập dữ liệu | Kỹ thuật phân hoạch | Số phép so sánh | Số hoán đổi | Độ sâu đệ quy | Trung vị (ms) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Ngẫu nhiên** | Lomuto (CLRS §7.1) | 151.668 | 77.044 | 30 | 3,979 ms |
-| **Ngẫu nhiên** | Hoare (CLRS Prob. 7-1) | 201.716 | **38.844** | 35 | 4,680 ms |
-| **Ngẫu nhiên** | 3-Way (DNF / Prob. 7-2) | 157.765 | 159.381 | 30 | 5,811 ms |
-| **80% trùng lặp** | Lomuto (CLRS §7.1) | 32.166.611 | 27.743 | 8.010 | 48,843 ms |
-| **80% trùng lặp** | Hoare (CLRS Prob. 7-1) | 162.601 | 63.589 | 28 | 1,649 ms |
-| **80% trùng lặp** | 3-Way (DNF / Prob. 7-2) | **31.707** | **24.050** | **25** | **0,552 ms** |
+| Mảng ngẫu nhiên | Lomuto (CLRS) | 151.668 | 77.044 | 30 | 3,979 |
+| Mảng ngẫu nhiên | Hoare (CLRS) | 201.716 | 38.844 | 35 | 4,680 |
+| Mảng ngẫu nhiên | 3-Way (DNF) | 157.765 | 159.381 | 30 | 5,811 |
+| Mảng 80% trùng lặp | Lomuto (CLRS) | 32.166.611 | 27.743 | 8.010 | 48,843 |
+| Mảng 80% trùng lặp | Hoare (CLRS) | 162.601 | 63.589 | 28 | 1,649 |
+| Mảng 80% trùng lặp | 3-Way (DNF) | 31.707 | 24.050 | 25 | 0,552 |
 
-- Trên mảng ngẫu nhiên: **Hoare** giảm số phép hoán đổi thực sự xuống gần một nửa (**~1,98 lần**) so với Lomuto.
-- Trên mảng 80% khóa trùng: **3-Way (DNF)** hoàn tất trong `0,552 ms` — nhanh gấp **~89 lần** Lomuto và **~3,0 lần** Hoare.
+### Thí nghiệm 2: So sánh 5 chiến lược chọn chốt (`n = 10.000`, mảng tăng dần, phân hoạch Lomuto)
 
-### Thí nghiệm 2 — Tác động của 5 chiến lược chọn chốt (`n = 10.000`, mảng tăng dần, Lomuto)
-
-| Chiến lược chọn chốt | Số so sánh (Cmp) | Hoán đổi (Swap) | MaxDepth | Median (ms) |
+| Chiến lược chọn chốt | Số phép so sánh | Số hoán đổi | Độ sâu đệ quy | Trung vị (ms) |
 | :--- | :---: | :---: | :---: | :---: |
-| Chốt cuối (`Last`) | 49.995.000 | 0 | 10.000 | 64,832 ms |
-| Chốt đầu (`First`) | 49.995.000 | 19.998 | 10.000 | 63,651 ms |
-| Chốt giữa (`Middle`) | 113.631 | 11.808 | **14** | **0,471 ms** |
-| Ngẫu nhiên (`Randomized`) | 156.209 | 9.972 | 32 | 0,748 ms |
-| Trung vị 3 (`MedianOfThree`) | 121.821 | 11.808 | **14** | **0,630 ms** |
-
-- `Middle` và `MedianOfThree` rút độ sâu ngăn xếp từ `10.000` tầng xuống còn đúng **`14` tầng**, tăng tốc **~101–138 lần** so với chọn chốt cố định ở hai đầu.
+| Chốt cuối (`Last`) | 49.995.000 | 0 | 10.000 | 64,832 |
+| Chốt đầu (`First`) | 49.995.000 | 19.998 | 10.000 | 63,651 |
+| Chốt giữa (`Middle`) | 113.631 | 11.808 | 14 | 0,471 |
+| Ngẫu nhiên (`Randomized`) | 156.209 | 9.972 | 32 | 0,748 |
+| Trung vị 3 phần tử (`MedianOfThree`) | 121.821 | 11.808 | 14 | 0,630 |
 
 ---
 
-## 5. Tài liệu tham khảo chính
-1. Thomas H. Cormen et al. (2022), *Introduction to Algorithms (4th Edition)*, Chapter 7: Quicksort, MIT Press.
-2. Michael McMillan (2007), *Data Structures and Algorithms Using C#*, Chapter 1: Timing Tests & Generic Swap, Cambridge University Press.
-3. ThS. Phan Hiền (2025/2026), *Bài giảng & Hướng dẫn Đồ án môn Cấu trúc Dữ liệu và Giải thuật*, UEH.
+## 5. Tài liệu tham khảo
+
+1. C. A. R. Hoare, "Quicksort," *The Computer Journal*, vol. 5, no. 1, pp. 10–16, 1962.
+2. T. H. Cormen, C. E. Leiserson, R. L. Rivest, and C. Stein, *Introduction to Algorithms*, 4th ed., MIT Press, 2022.
+3. E. W. Dijkstra, *A Discipline of Programming*, Prentice-Hall, 1976.
+4. D. R. Musser, "Introspective Sorting and Selection Algorithms," *Software: Practice and Experience*, vol. 27, no. 8, pp. 983–993, 1997.
+5. M. McMillan, *Data Structures and Algorithms Using C#*, Cambridge University Press, 2007.
